@@ -64,7 +64,7 @@ There are rules for valid syntactical names:
 
 - no mathematical symbols or brackets allowed
 
-To store some value into a variable, use the assignment operator **\<-** ; while it possible to use \*\* = \*\* or **-\>** , this is rather unusual. Assignments are silent, so either a call of the variable, or `print()` / `cat()` function are needed to inspect. Alternatively, put brackets around assignment: (varname \<- content).
+To store some value into a variable, use the assignment operator **\<-** ; while it is possible to use \*\* = \*\* or **-\>** , this is rather unusual. Assignments are silent, so either a call of the variable, or `print()` / `cat()` function are needed to inspect. Alternatively, put brackets around assignment: (varname \<- content).
 
 ```{r}
 test <- 1 # putting spaces around symbols like <- is good style
@@ -203,6 +203,19 @@ factor_var2 <- factor(c("m", "m", "f", "m", "f", "f", "?"),
   labels = c("male", "female")
 )
 factor_var2
+```
+
+Even unused levels can and should be defined, typical use case would be inclusion/exclusion of patients (often coded with 0 and 1 for no/yes):
+
+```{r}
+inclusion <- factor(c(1, 1, 1, 1, 1),
+                    levels = c(0, 1),
+                    labels = (c(
+                      "no",
+                      "yes"
+                    ))
+)
+table(inclusion)
 ```
 
 \newpage
@@ -531,7 +544,7 @@ my1.Matrix <-
   )
 print(my1.Matrix)
 data <- seq(from = 1, to = 100, by = 1) # 1:100
-nrow <- 20
+nrow <- 10
 matrix(
   data = data,
   nrow = nrow,
@@ -1037,7 +1050,7 @@ paste0(
 
   - Using a `for` loop, iterate through each gene's expression level.
 
-  - Inside the loop, use an `if`/`else if`/`else` statement to categorize each gene:
+  - Inside the loop, use an `if`/`else ifelse` statement to categorize each gene:
 
     - If expression is above 120, print `paste("Gene", i, "is highly expressed:", gene_expression[i])`.
 

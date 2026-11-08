@@ -40,6 +40,7 @@ str_view(string = starttext, pattern = "grand[mp]a")
 ```
 
 ### Replacing something
+
 ```{r}
 str_replace(
   string = starttext,
@@ -103,7 +104,7 @@ rename_with(
 ## Exercise
 
 ```{r}
-testset1 <- c("weight_mm", "height_cm", "age_yr", "temp_c")
+testset1 <- c("weight_g", "height_cm", "age_yr", "temp_c")
 # replace _ with space
 # replace _ with space and add unit in brackets
 

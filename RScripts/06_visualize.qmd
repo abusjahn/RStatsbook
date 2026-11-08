@@ -57,7 +57,7 @@ Extensive example:
 ```{r}
 ggplot(
   data = mtcars,
-  aes(x = wt, y = mpg)
+  aes(x = wt, y = mpg, color = factor(am))
 ) +
   geom_point() +
   scale_y_continuous(breaks = seq(0, 50, 2)) +
@@ -600,7 +600,10 @@ ggplot(mtcars, aes(factor(gear), mpg)) +
 
 means <- mtcars |>
   group_by(gear) |>
-  summarise(mean = round(mean(mpg), 3), sd = sd(mpg))
+  summarise(mean = round(mean(mpg), 3), 
+            sd = sd(mpg),
+            `mean+sd` = mean + sd,
+            `mean-sd` = mean - sd)
 plottemp + stat_summary(
   fun.data = "mean_cl_boot",
   fun.args = list(B = 10^4),
@@ -622,6 +625,16 @@ plottemp + stat_summary(fun.data = "median_hilow", color = "red") +
 plottemp + stat_summary(fun.data = "median_cl_boot_gg", color = "red") +
   ylab("mpg (median \u00b1 95% CI)") +
   xlab("Gear")
+# plottemp +
+#   geom_point(data = means, aes(y=mean), 
+#              color = "red", size = 2) +
+#   geom_linerange(data = means, color = "red",
+#                 aes(y = mean,
+#                     ymin = `mean-sd`, 
+#                     ymax = `mean+sd`)) +
+#   geom_point(data = means, aes(y = `mean+sd`),
+#              shape = "-", color = "red", size = 10) +
+#   ylab("mpg (mean \u00b1 SD)") 
 ```
 
 ## Indicating significances
@@ -642,9 +655,9 @@ plottemp +
     # aes(y = 0),
     textsize = rel(10), vjust = .0,
     # y_position = max(mtcars$mpg+3),
-    # annotations = paste0("p = ", p),
+#    annotations = paste0("p = ", p),
     annotations = markSign(p),
-    # annotations = p,
+#     annotations = p,
     tip_length = .02
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, .15)))
@@ -688,7 +701,7 @@ ggplot(diamonds, aes(clarity, price)) +
       c(5, 6), c(6, 7), c(7, 8)
     ),
     map_signif_level = markSign, # instead of TRUE: alternative function
-    extend_line = -.005
+    extend_line = -.0025
   ) +
   ggtitle("nominal p-values!!") +
   scale_y_continuous(expand = expansion(mult = c(0.05, .1))) +
@@ -732,11 +745,13 @@ theme_update(
     linetype = 1,
     color = "violet", linewidth = 2
   ),
+  plot.title = element_text(color = "chocolate"),
   legend.text = element_text(size = 18),
   legend.title = element_text(size = 30, color = "pink")
 )
 ggplot(data = diamonds, aes(x = clarity, fill = cut)) +
-  geom_bar()
+  geom_bar() +
+  ggtitle("as ugly as it gets")
 theme_set(theme_grey())
 # theme_set(old)
 ggplot(data = diamonds, aes(x = clarity, fill = cut)) +
@@ -749,7 +764,7 @@ plottemp + theme_excel() +
 plottemp + theme_minimal()
 plottemp + theme_void()
 
-plottemp+theme_prism()
+plottemp + theme_prism()
 ## install from Github
 # devtools::install_github("jespermaag/gganatogram")
 # gganatogram::gganatogram(
@@ -762,10 +777,6 @@ plottemp+theme_prism()
 # plottemp+theme_base()
 # plottemp+theme_bw() +
 #   theme(panel.grid.major.x = element_blank())
-
-# https://www.data-imaginist.com/2019/a-flurry-of-facets/
-
-# https://github.com/thomasp85/gganimate
 ```
 
 ## Combining figures with patchwork

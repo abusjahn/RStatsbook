@@ -111,7 +111,7 @@ wide_again_data
 
 ## More examples
 
-### Step 1: Create example data:
+### Task 1: Create example data:
 
 - 5 subjects per group, 2 groups A/B
 
@@ -144,7 +144,7 @@ rawdata <-
 head(rawdata)
 ```
 
-### Step 2: Transform that data to a long form:
+### Task 2: Transform that data to a long form:
 
 - 1 column for weight
 - 1 column for length
@@ -185,7 +185,7 @@ rawdata_long2 <-
 head(rawdata_long2)
 ```
 
-### Step 3 Transform long to wide
+### Task 3 Transform long to wide
 
 ```{r}
 # 2-steps

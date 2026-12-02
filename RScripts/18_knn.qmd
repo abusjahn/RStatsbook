@@ -166,7 +166,7 @@ For the training data, a model is created and used to (re-)predict the species o
 knn_recipe <- recipe(rawdata) |>
   update_role(species, new_role = "outcome") |>
   update_role(all_of(predvars$names), new_role = "predictor") |> 
-  step_normalize()
+  step_normalize(all_numeric_predictors())
 ```
 
 If you want to see / analyze / visualize the preprocessd data, you can bake the data like this:
@@ -175,16 +175,20 @@ If you want to see / analyze / visualize the preprocessd data, you can bake the 
 # View preprocessed training data (new_data = NULL returns the training set)
 rec_normalized |> 
   prep() |> 
-  bake(new_data = NULL) |> 
+  bake(new_data = rawdata) |> 
   summarise(across(everything(),
-                   \(x) meansd(x, roundDig = 5)))
+                   \(x) meansd(x, 
+                               roundDig = 5,
+                               add_n = TRUE)))
 
 # Apply the same learned normalization to test data
 rec_normalized |> 
   prep() |> 
   bake(new_data = testdata) |> 
   summarise(across(everything(),
-                   \(x) meansd(x, roundDig = 5)))
+                   \(x) meansd(x, 
+                               roundDig = 5,
+                               add_n = TRUE)))
 ```
 
 ```{r}

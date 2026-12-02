@@ -59,8 +59,8 @@
 #| output: false
 #| message: false
 pacman::p_load(
-  conflicted, wrappedtools, tidyverse, ggbeeswarm,
-  broom, boot, Hmisc
+  conflicted, wrappedtools, tidyverse, ggbeeswarm, ggimage,
+  broom, boot, Hmisc, here
 )
 
 conflicts_prefer(
@@ -135,9 +135,11 @@ The conventional p-value is `r formatP(estimated_p,ndigits = 5)`, while shufflin
 
 ### Bootstrapping
 
-- Bootstrapping selects from the population of observed cases, sampling with replacement.
-
 - Bootstrap is a powerful statistical tool used to quantify the uncertainty of a given model.
+
+- Bootstrapping selects from the population of observed cases, sampling with replacement. You can think of the kids game with a magnetic rod and some paper fish. We are going to actually fish some shoes by hooking on to their bootstrap...
+
+![](/Graphs/shoefishing.jpeg)
 
 ```{r}
 #| echo: false
@@ -148,7 +150,12 @@ boot_data <- tibble(
   size = rnorm(9, mean = 170, sd = 10),
   fishing = 0
 )
+```
 
+
+```{r}
+#| echo: false
+#| fig-format: png
 for (i in 1:9) {
   boot_data <-
     bind_rows(
@@ -161,20 +168,71 @@ for (i in 1:9) {
 }
 plot_org <- boot_data |>
   filter(fishing == 0) |>
-  ggplot(aes(x, y, color = SubjectID)) +
-  geom_point(size = 30) +
-  geom_label(aes(label = SubjectID), size = 5) +
+  # ggplot(aes(x, y, color = SubjectID)) +
+  # geom_point(size = 30) +
+  # geom_label(aes(label = SubjectID), size = 5) +
+  mutate(
+    shoe_png = recode_values(
+      as.character(SubjectID),
+      "1" ~ here("Graphs/shoe1.png"),
+      "2" ~ here("Graphs/shoe2.png"),
+      "3" ~ here("Graphs/shoe3.png"),
+      "4" ~ here("Graphs/shoe4.png"),
+      "5" ~ here("Graphs/shoe5.png"),
+      "6" ~ here("Graphs/shoe6.png"),
+      "7" ~ here("Graphs/shoe7.png"),
+      "8" ~ here("Graphs/shoe8.png"),
+      "9" ~ here("Graphs/shoe9.png"),
+      # .default = "icons/fish_default.png"
+    )
+  ) |>
+  ggplot(aes(x, y)) +
+  geom_image(
+    aes(image = shoe_png),
+    position = position_beeswarm(cex = .2),
+    size = 0.3,
+    by = "width",
+    asp = 1
+  ) +
   scale_x_discrete("", labels = "") +
   scale_y_discrete("", labels = "") +
   labs(title = "Original Data") +
   guides(x = "none", y = "none", color = "none") +
-  theme_bw()
+  theme_bw() +
+  theme(panel.grid = element_blank()) +
+  theme(panel.grid = element_blank())
 plot_org
 plot_boot <- boot_data |>
   filter(fishing != 0) |>
-  ggplot(aes(x, y, color = SubjectID)) +
-  geom_beeswarm(size = 5, alpha = .5, cex = 4) +
-  geom_label(aes(label = SubjectID), size = 2) +
+  group_by(fishing, SubjectID) |> 
+  mutate(
+    shoe_png = recode_values(
+      as.character(SubjectID),
+      "1" ~ here("Graphs/shoe1.png"),
+      "2" ~ here("Graphs/shoe2.png"),
+      "3" ~ here("Graphs/shoe3.png"),
+      "4" ~ here("Graphs/shoe4.png"),
+      "5" ~ here("Graphs/shoe5.png"),
+      "6" ~ here("Graphs/shoe6.png"),
+      "7" ~ here("Graphs/shoe7.png"),
+      "8" ~ here("Graphs/shoe8.png"),
+      "9" ~ here("Graphs/shoe9.png"),
+    ),
+    count = n() |> as.character()
+  ) |>
+  ungroup() |> 
+  # ggplot(aes(x, y, color = SubjectID)) +
+  # geom_beeswarm(size = 5, alpha = .5, cex = 4) +
+  # geom_label(aes(label = SubjectID), size = 2) +
+  ggplot(aes(x, y)) +
+  geom_image(
+    aes(image = shoe_png, size = count),
+    position = position_jitter(width = .25, height = .25, seed = 68),
+    # size = .03,
+    by = "width",
+    asp = 1
+  ) +
+  scale_size_manual(values = c("1" = .35, "2" = .25, "3" = .2, "4" = .175)) +
   scale_x_discrete("", labels = "") +
   scale_y_discrete("", labels = "") +
   facet_wrap(
@@ -182,14 +240,16 @@ plot_boot <- boot_data |>
     labeller = "label_both"
   ) +
   labs(title = "Bootstrap samples") +
-  guides(x = "none", y = "none", color = "none") +
-  theme_bw()
+  guides(x = "none", y = "none", color = "none", size = "none") +
+  theme_bw() +
+  theme(panel.grid = element_blank())
 plot_boot
 ```
 
 Based on the bootstrap samples, we can visualize variation in outcome **size**:
 
 ```{r}
+#| echo: false
 desc_boot <-
   boot_data |>
   # filter(fishing != 0) |>
@@ -213,6 +273,7 @@ desc_boot
 A large number of bootstrap (\>1000) samples is usually required to obtain stable results. We simulate 50 cases with true mean of 170 and true SD of 10:
 
 ```{r}
+#| echo: false
 n_subjects <- 50
 real_mean <- 170
 real_sd <- 10

@@ -148,6 +148,8 @@ p2 <- rawdata |>
 p1 / p2 + plot_layout(guides = "collect")
 ```
 
+\
+
 The regression lines for the passages are parallel but shifted, reflecting the random intercept model.
 
 \newpage

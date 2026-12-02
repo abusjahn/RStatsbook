@@ -165,7 +165,7 @@ ggplot(rawdata, aes(x = Passage_F, y = Growth)) +
   scale_y_continuous(breaks = seq(0, 1000, 10))
 
 ggplot(rawdata, aes(x = Passage_F, y = Growth)) +
-  geom_violin(draw_quantiles = c(.25, .5, .75)) +
+  geom_violin(quantile.linetype = 2) +
   geom_beeswarm(alpha = .5)
 ```
 
@@ -262,8 +262,6 @@ Anova_out <- Anova(lmOut_additive, type = 2)
 Anova_out$`Pr(>F)`
 tidy(Anova_out)
 
-lmOut_univ <- lm(growthAdj ~ Treatment, data = rawdata)
-anova(lmOut_univ) |> tidy()
 # for comparison, here is the univariable model
 lmOut_uni <- lm(Growth ~ Treatment, data = rawdata)
 a_uni <- anova(lmOut_uni)

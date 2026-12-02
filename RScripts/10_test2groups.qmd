@@ -158,8 +158,8 @@ groupvars <- ColSeeker(namepattern = c("Sex", "Test"))
 
 compare2numvars(
   data = rawdata, dep_vars = gaussvars$names,
-  indep_var = "Sex", gaussian = T,
-  round_desc = 3, n = T, mark = T
+  indep_var = "Sex", gaussian = TRUE,
+  round_desc = 3, add_n = TRUE, mark = TRUE
 ) |>
   flextable() |>
   set_table_properties(width = 1, layout = "autofit")
@@ -214,7 +214,7 @@ ggplot(rawdata, aes(Sex, `Ptt Lab`)) +
   geom_beeswarm(alpha = .5)
 (uOut <- wilcox.test(
   rawdata[[ordvars$names[1]]] ~ rawdata$Sex,
-  exact = F
+  exact = FALSE
 ))
 uOut$p.value
 #  coin::wilcox_test
@@ -233,9 +233,9 @@ wilcox.test(
 )
 
 compare2numvars(
-  data = rawdata, dep_vars = ordvars$names, n = F,
-  range = T, add_n = T,
-  indep_var = "Sex", gaussian = F
+  data = rawdata, dep_vars = ordvars$names, n = FALSE,
+  range = TRUE, add_n = TRUE,
+  indep_var = "Sex", gaussian = FALSE
 ) |>
   flextable() |>
   set_table_properties(width = 1, layout = "autofit")

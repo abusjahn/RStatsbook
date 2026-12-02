@@ -49,6 +49,7 @@ ks.test(
 )
 
 ```
+
 If calling ks.test with defaults: this is what you'd be testing:
 
 ```{r}
@@ -206,7 +207,6 @@ would create a function `mean_function` with argument `x`.
 creates an unnamed / anonymous function. Anonymous functions let you define a quick, one-off transformation inline — without naming it. They're most useful inside across(), where you want to apply something to multiple columns at once.\
 `across()` iterates over selected columns and applies a function to each. When you just need mean or sum, you may pass the function directly. But when you need extra arguments, an anonymous function wraps it.\
 The `\(x)` form is now preferred over \~mean(.x,...) because it's plain R, works without loading purrr, and makes the argument explicit — which avoids confusion when functions have multiple arguments.
-
 
 Loop Version 2:
 

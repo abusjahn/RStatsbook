@@ -37,7 +37,7 @@ mtcars |>
   pivot_wider(
     names_from = am,
     values_from = MeanSD,
-    names_glue = "am ({.value}): {am}"
+    names_glue = "{.value}: am {am}"
   ) |>
   flextable() |>
   separate_header(split = ": ")

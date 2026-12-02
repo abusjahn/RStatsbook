@@ -64,12 +64,13 @@ head(rawdata)
 ```{r data_cleaning}
 rawdata <- 
   mutate(rawdata,
-         across(where(is.character), factor),
+         across(.cols = where(is.character), 
+                .fns = factor),
          prior_programming_experience = 
            factor(prior_programming_experience,
                   levels = c("None", "Beginner", "Intermediate", "Advanced")),
-         across(where( \(x) is.numeric(x) & all(x %in% 0:1)),
-                \(x) factor(x, levels = c(0,1), labels = c("No", "Yes"))),
+         across(.cols = where( \(x) is.numeric(x) & all(x %in% 0:1)),
+                .fns = \(x) factor(x, levels = c(0,1), labels = c("No", "Yes"))),
          practice_problems_solved = 
            cut(practice_problems_solved,
                breaks = c(0, 55, 65, Inf),
@@ -115,11 +116,52 @@ rawdata |>
              fill = fct_rev(passed_exam))) +
   geom_histogram(position = "fill", binwidth = 2, 
                  center = 1, closed = "left") +
-  scale_y_continuous("Frequency", labels = scales::percent) +
+  scale_y_continuous("Frequency", labels = scales::percent,
+                     breaks = seq(0,1,.1)) +
   scale_x_continuous(breaks = seq(0,20,2)) +
   scale_fill_manual("Exam",
                     values = c("lightgreen", "salmon"),
                     labels = c("passed", "not passed"))
+rawdata |> 
+  ggplot(aes(hours_spent_learning_per_week, 
+             as.numeric(passed_exam) - 1,
+             color = prior_programming_experience)) +
+  geom_point(alpha = .2,
+             position = position_jitter(height = .05)) +
+  geom_smooth(method = "lm", color = "black", fullrange = TRUE) + 
+  geom_smooth(method = "glm",
+              method.args = list(family = binomial(link = "logit"))) +
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    limits = c(-.25, 1.25), breaks = seq(0,1,.1)
+  ) +
+  scale_x_continuous(limits = c(-5,25)) +
+  labs(
+    x = "Hours spent learning per week",
+    y = "Predicted probability of passing",
+    title = "Exam pass probability by weekly study hours"
+  ) +
+  theme(legend.position = "bottom",
+        legend.title.position = "top")
+
+logreg_hours <- glm(passed_exam ~ hours_spent_learning_per_week,
+  family = binomial(), data = rawdata
+)
+tibble(hours_spent_learning_per_week = seq(0, 20, length.out = 300)) |>
+  mutate(
+    # linear predictor on the log-odds scale
+    `log(odds)` = predict(logreg_hours, newdata = pick(everything()), type = "link"),
+    odds = exp(`log(odds)`),
+    probability = odds / (1 + odds)
+  ) |>
+  pivot_longer(c(probability, odds, `log(odds)`),
+    names_to = "Scale", values_to = "value"
+  ) |>
+  mutate(Scale = fct_inorder(Scale)) |>
+  ggplot(aes(hours_spent_learning_per_week, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(vars(Scale), scales = "free_y", ncol = 1)
+
 rawdata |> 
   ggplot(aes(age, fill = fct_rev(passed_exam))) +
   geom_histogram(position = "fill", binwidth = 5, 

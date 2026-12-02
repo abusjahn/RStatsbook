@@ -260,9 +260,10 @@ ggplot(rawdata, aes(
   x = BMI, y = Outcome,
   color = Agegroup)) +
   geom_point(alpha = .2) +
-  geom_smooth(method = "lm") +
+  geom_smooth(method = "lm", fullrange = TRUE) +
   # geom_smooth(method = "lm", color = "black") +
-  scale_y_continuous(breaks = seq(0,1000,10))
+  scale_y_continuous(breaks = seq(0,1000,10)) +
+  scale_x_continuous(limits = c(-2, 30))
 
 lmout <- lm(Outcome ~ Agegroup * BMI,
   data = rawdata
